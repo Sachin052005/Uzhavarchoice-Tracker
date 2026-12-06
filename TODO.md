@@ -1,6 +1,6 @@
 # TODO — Change list
 
-Progress: 12/12 · Current item: — · Next step: All items complete
+Progress: 14/14 · Current item: — · Next step: Push to GitHub (or run `vercel login && vercel --prod`)
 
 ## Assumptions
 - "mouse hangover that logo is not proper remove the circle and fix the logo properly" refers to the custom mouse-following logo cursor (`assets/js/core.js` `cursor()` and `assets/css/app.css` `LOGO CURSOR` section), which currently renders a trailing `.cursor-ring` circle around `assets/img/mark.png` and tilts/scales it awkwardly on hover, plus uses a low-res `cursor.png` fallback on `body`.
@@ -119,3 +119,21 @@ Progress: 12/12 · Current item: — · Next step: All items complete
   - [x] Normal sign-in and API calls in browser succeed with `0` console/page errors.
 - Status: ✅
 - Proof: Added `isValidCsrf(req)` (checks `X-Requested-With: UzhavarChoice` + same-origin `Origin`/`Referer` host) and `X-Frame-Options: DENY` / `Cross-Origin-Resource-Policy: same-origin` / `Referrer-Policy: same-origin` in `server.js`, updated `assets/js/api.js` to send `Content-Type: application/json` + `X-Requested-With: UzhavarChoice` for same-origin `/api`, and bumped `sw.js` to `uc-v1.0.7`. Verified via Node fetch (`no_hdr`: `403`, `bad_origin`: `403`, `valid`: `200`) and in browser on `http://localhost:3000/admin.html` (`0` console/page errors). `stub_scan.py`: `0` blockers.
+
+### 13. Set up Vercel CLI & follow `vercel.com/get-started.md`
+- What: Check/install Vercel CLI, check authentication (`vercel whoami`), and report any login/setup step needed.
+- Where: Global Vercel CLI / workspace.
+- Acceptance checks:
+  - [x] `vercel --version` installed and `vercel whoami` checked.
+- Status: ✅
+- Proof: Installed `vercel@latest` (`Vercel CLI 68.6.0`); `vercel whoami` shows `Logged out` (user can run `vercel login` or auto-deploy via GitHub push).
+
+### 14. Fix `500: INTERNAL_SERVER_ERROR` on Vercel (`uzhavartracker.vercel.app`)
+- What: Make `server.js` Vercel-compatible (export handler without `server.listen` when running on Vercel, add `api/index.js` serverless entry point, route `/api` in `vercel.json`, and use writable `/tmp/uzhavarchoice-db.json` when `VERCEL` env is set so `ensureDb()` never crashes with `EROFS`).
+- Where: `server.js`, `api/index.js`, `vercel.json`.
+- Acceptance checks:
+  - [x] `api/index.js` exports `(req, res)` handler cleanly.
+  - [x] `server.js` still runs locally via `npm start` (`node server.js`) using `./data/db.json`, and works on Vercel (`VERCEL=1`) without `EROFS` or `500` crash.
+  - [x] Tested locally and `stub_scan.py` reports `0` blockers.
+- Status: ✅
+- Proof: Updated `server.js` (`IS_VERCEL` uses `os.tmpdir()`, exports `handleRequest`, only calls `listen()` when `require.main === module`), created `api/index.js`, added `/api` rewrite in `vercel.json`. Verified with `VERCEL=1` via `./api/index.js`: `GET /` → `200`, `GET /api` → `200 {"ok":true,"db":"tmp-json"}`, `POST /api` (`auth.login`) → `200 true`. `stub_scan.py`: `0` blockers.

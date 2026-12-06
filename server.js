@@ -6,13 +6,15 @@
 
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, 'data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? os.tmpdir() : path.join(ROOT, 'data');
+const DB_FILE = path.join(DATA_DIR, IS_VERCEL ? 'uzhavarchoice-db.json' : 'db.json');
 
 const CONFIG = {
   APP_NAME: 'Uzhavar Choice',
@@ -43,7 +45,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const BLOCKED_PREFIXES = ['/data/', '/apps-script/', '/docs/', '/.git/'];
+const BLOCKED_PREFIXES = ['/data/', '/apps-script/', '/docs/', '/.git/', '/api/'];
 const BLOCKED_FILES = new Set(['/server.js', '/package.json', '/TODO.md', '/render.yaml', '/vercel.json']);
 
 /* ============================ DATABASE (JSON) ============================ */
@@ -533,14 +535,12 @@ function isValidCsrf(req) {
   return true;
 }
 
-ensureDb();
-
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
 
-  if (urlPath === '/api') {
+  if (urlPath === '/api' || urlPath === '/api/index.js') {
     if (req.method === 'GET') {
-      return sendJson(res, 200, { ok: true, app: CONFIG.APP_NAME, db: 'json', time: nowIso() });
+      return sendJson(res, 200, { ok: true, app: CONFIG.APP_NAME, db: IS_VERCEL ? 'tmp-json' : 'json', time: nowIso() });
     }
     if (req.method === 'POST') {
       if (!isValidCsrf(req)) {
@@ -573,8 +573,14 @@ const server = http.createServer(async (req, res) => {
   }
   res.writeHead(405);
   res.end('Method not allowed');
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`${CONFIG.APP_NAME} running at http://localhost:${PORT} (DB: ${DB_FILE})`);
-});
+if (require.main === module) {
+  ensureDb();
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, () => {
+    console.log(`${CONFIG.APP_NAME} running at http://localhost:${PORT} (DB: ${DB_FILE})`);
+  });
+}
+
+module.exports = handleRequest;
