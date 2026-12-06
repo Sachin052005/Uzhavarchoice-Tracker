@@ -1,6 +1,6 @@
 # TODO — Change list
 
-Progress: 16/16 · Current item: — · Next step: Push to GitHub so Vercel redeploys
+Progress: 17/17 · Current item: — · Next step: Connect free Upstash Redis in Vercel Storage & push to GitHub
 
 ## Assumptions
 - "mouse hangover that logo is not proper remove the circle and fix the logo properly" refers to the custom mouse-following logo cursor (`assets/js/core.js` `cursor()` and `assets/css/app.css` `LOGO CURSOR` section), which currently renders a trailing `.cursor-ring` circle around `assets/img/mark.png` and tilts/scales it awkwardly on hover, plus uses a low-res `cursor.png` fallback on `body`.
@@ -158,3 +158,13 @@ Progress: 16/16 · Current item: — · Next step: Push to GitHub so Vercel rede
   - [x] `stub_scan.py` reports `0` blockers.
 - Status: ✅
 - Proof: Added `signSessionToken()` and `verifySessionToken()` (HMAC-SHA256 + `timingSafeEqual`) in `lib/server.js`. Verified with `VERCEL=1` via `./api/index.js`: `login: true`, wiped `/tmp/uzhavarchoice-db.json`, then `auth.me: true`, `admin.employees: true`, `admin.records: true`. `stub_scan.py`: `0` blockers.
+
+### 17. Persist employees & farmer records across Vercel containers (Upstash Redis / Vercel KV)
+- What: Make `readDb()` and `writeDb()` async in `lib/server.js` and add zero-dependency REST persistence for `KV_REST_API_URL`/`KV_REST_API_TOKEN` (and `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`) so employees, tokens, and farmer records persist across all Vercel serverless containers.
+- Where: `lib/server.js`.
+- Acceptance checks:
+  - [x] `readDb()` / `writeDb()` use Upstash/Vercel KV when env vars are set, and fall back to `./data/db.json` locally/Render.
+  - [x] Full async CRUD (`auth.login`, `admin.addEmployee`, `admin.employees`, `admin.deleteEmployee`) verified locally.
+  - [x] `stub_scan.py` reports `0` blockers.
+- Status: ✅
+- Proof: Updated `lib/server.js` with `HAS_KV` REST support and async `ROUTES`. Verified `login: true`, `add: true`, `list1: 1`, `del: true`, `list2: 0`; `stub_scan.py`: `0` blockers.
