@@ -138,12 +138,13 @@ Progress: 15/15 · Current item: — · Next step: Push to GitHub so Vercel rede
 - Status: ✅
 - Proof: Updated `server.js` (`IS_VERCEL` uses `os.tmpdir()`, exports `handleRequest`, only calls `listen()` when `require.main === module`), created `api/index.js`, added `/api` rewrite in `vercel.json`. Verified with `VERCEL=1` via `./api/index.js`: `GET /` → `200`, `GET /api` → `200 {"ok":true,"db":"tmp-json"}`, `POST /api` (`auth.login`) → `200 true`. `stub_scan.py`: `0` blockers.
 
-### 15. Fix CSS/assets 404 on Vercel (`uzhavartracker.vercel.app`)
-- What: Move `server.js` to `lib/server.js` and remove `"main": "server.js"` from `package.json` so Vercel serves `index.html`, `assets/css/app.css`, `assets/js/*`, and `assets/img/*` directly from its static CDN while routing `/api` to `api/index.js`.
-- Where: `lib/server.js`, `api/index.js`, `package.json`, `render.yaml`.
+### 15. Fix CSS/assets 404 & `BUILD_FAILED` on Vercel (`uzhavartracker.vercel.app`)
+- What: Move `server.js` to `lib/server.js`, remove `"main"` from `package.json`, and set `"framework": null`, `"buildCommand": ""`, `"outputDirectory": "."` in `vercel.json` so Vercel serves `index.html`, `assets/css/app.css`, `assets/js/*`, and `assets/img/*` directly from its static CDN while routing `/api` to `api/index.js`.
+- Where: `lib/server.js`, `api/index.js`, `package.json`, `vercel.json`, `render.yaml`.
 - Acceptance checks:
   - [x] `npm start` (`node lib/server.js`) serves static files and `/api` locally with `200`.
   - [x] `VERCEL=1` via `api/index.js` handles `GET /api` and `POST /api` with `200`.
+  - [x] `vercel.json` explicitly sets `"framework": null`, `"buildCommand": ""`, `"outputDirectory": "."`.
   - [x] `stub_scan.py` reports `0` blockers.
 - Status: ✅
-- Proof: Moved `server.js` to `lib/server.js` (`ROOT = path.resolve(__dirname, '..')`, added `/lib/` to `BLOCKED_PREFIXES`), removed `"main": "server.js"` from `package.json`, updated `api/index.js` and `render.yaml`. Verified `local_root: 200`, `css: 200`, `api: 200`, `lib_blocked: 404`; `VERCEL=1` `vercel_api: 200`, `vercel_login: 200 true`; `stub_scan.py`: `0` blockers.
+- Proof: Moved `server.js` to `lib/server.js`, removed `"main"` from `package.json`, updated `vercel.json` with `"framework": null, "buildCommand": "", "outputDirectory": "."` + `/api` rewrite to `/api/index.js`. Verified `local_root: 200`, `css: 200`, `api: 200`, `lib_blocked: 404`; `VERCEL=1` `vercel_api: 200`, `vercel_login: 200 true`; `stub_scan.py`: `0` blockers.
