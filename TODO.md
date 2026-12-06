@@ -1,6 +1,6 @@
 # TODO — Change list
 
-Progress: 15/15 · Current item: — · Next step: Push to GitHub so Vercel redeploys static CDN + `/api`
+Progress: 16/16 · Current item: — · Next step: Push to GitHub so Vercel redeploys
 
 ## Assumptions
 - "mouse hangover that logo is not proper remove the circle and fix the logo properly" refers to the custom mouse-following logo cursor (`assets/js/core.js` `cursor()` and `assets/css/app.css` `LOGO CURSOR` section), which currently renders a trailing `.cursor-ring` circle around `assets/img/mark.png` and tilts/scales it awkwardly on hover, plus uses a low-res `cursor.png` fallback on `body`.
@@ -148,3 +148,13 @@ Progress: 15/15 · Current item: — · Next step: Push to GitHub so Vercel rede
   - [x] `stub_scan.py` reports `0` blockers.
 - Status: ✅
 - Proof: Moved `server.js` to `lib/server.js`, removed `"main"` from `package.json`, updated `vercel.json` with `"framework": null, "buildCommand": "", "outputDirectory": "."` + `/api` rewrite to `/api/index.js`. Verified `local_root: 200`, `css: 200`, `api: 200`, `lib_blocked: 404`; `VERCEL=1` `vercel_api: 200`, `vercel_login: 200 true`; `stub_scan.py`: `0` blockers.
+
+### 16. Fix immediate logout on Vercel (stateless HMAC-signed session tokens)
+- What: Issue HMAC-SHA256 signed session tokens (`payload.sig`) in `lib/server.js` instead of relying on `/tmp/db.json` `sessions` array across serverless instances, so any Vercel function container verifies the admin session without logging out.
+- Where: `lib/server.js`.
+- Acceptance checks:
+  - [x] `auth.login` issues an HMAC-signed token containing `uid`, `role`, `exp`.
+  - [x] `requireUser()` verifies a token issued by a different process/instance (simulated by deleting `/tmp/uzhavarchoice-db.json` between `login` and `auth.me` / `admin.employees` / `admin.records`).
+  - [x] `stub_scan.py` reports `0` blockers.
+- Status: ✅
+- Proof: Added `signSessionToken()` and `verifySessionToken()` (HMAC-SHA256 + `timingSafeEqual`) in `lib/server.js`. Verified with `VERCEL=1` via `./api/index.js`: `login: true`, wiped `/tmp/uzhavarchoice-db.json`, then `auth.me: true`, `admin.employees: true`, `admin.records: true`. `stub_scan.py`: `0` blockers.
