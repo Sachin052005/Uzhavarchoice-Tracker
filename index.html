@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in · Uzhavar Choice</title>
+  <meta name="description" content="Uzhavar Choice Field Tracker — record farmer visits, needs and GPS location from the field.">
+  <meta name="theme-color" content="#06150d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Uzhavar Choice">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <main class="auth">
+    <section class="hero" aria-label="About">
+      <span class="hero-eyebrow"><span class="dot"></span> Field Tracker</span>
+      <h1>
+        <span class="w" style="animation-delay:.1s">Every</span> <span class="w" style="animation-delay:.18s">farmer</span> <span class="w" style="animation-delay:.26s">visit,</span><br>
+        <span class="w grad" style="animation-delay:.38s">rooted in data.</span>
+      </h1>
+      <p class="lead">Capture farmer needs, exact GPS location and follow-ups right from the field — synced live to the Uzhavar Choice team.</p>
+      <div class="hero-feats">
+        <span id="f1"></span><span id="f2"></span><span id="f3"></span>
+      </div>
+      <div class="grow" id="grow"></div>
+    </section>
+
+    <section class="auth-card glass" id="card" aria-label="Sign in">
+      <span class="ring" aria-hidden="true"></span>
+      <div class="brand-chip"><div class="brand-plate"><img src="assets/img/logo.png" alt="Uzhavar Choice"></div></div>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in with the mail ID your admin registered.</p>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Mail ID</label>
+          <div class="input-wrap" data-ic="mail">
+            <input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap" data-ic="lock">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="input-action" id="togglePw" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="row-between">
+          <span class="hint" id="capsHint" hidden>Caps Lock is on</span>
+          <span></span>
+          <button type="button" class="link" id="forgotBtn">Forgot password?</button>
+        </div>
+        <div class="err-msg" id="formErr" role="alert"></div>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit" style="height:50px"><span class="label">Sign in</span></button>
+      </form>
+
+      <div class="or">OR</div>
+      <button type="button" class="install-box btn-block" id="installBox" style="text-align:left;color:inherit">
+        <span class="ic" id="installIc"></span>
+        <span class="txt"><b id="installTitle">Install as app</b><small id="installSub">Windows · Mac · Android · iPhone</small></span>
+        <span id="installGo"></span>
+      </button>
+      <p class="auth-foot">© <span id="yr"></span> Uzhavar Choice · Growing with every farmer 🌾</p>
+    </section>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>

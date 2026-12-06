@@ -1,0 +1,10 @@
+# Render Blueprint — Node.js Web Service with JSON file DB
+services:
+  - type: web
+    name: uzhavarchoice-tracker
+    runtime: node
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
