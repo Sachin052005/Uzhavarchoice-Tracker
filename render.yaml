@@ -4,7 +4,7 @@ services:
     name: uzhavarchoice-tracker
     runtime: node
     buildCommand: ""
-    startCommand: node server.js
+    startCommand: node lib/server.js
     envVars:
       - key: NODE_ENV
         value: production

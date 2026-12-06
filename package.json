@@ -2,9 +2,8 @@
   "name": "uzhavarchoice-tracker",
   "version": "1.0.0",
   "description": "Uzhavar Choice Field Tracker with Node.js + JSON file database",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node lib/server.js"
   },
   "engines": {
     "node": ">=18"
